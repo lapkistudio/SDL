@@ -4110,7 +4110,10 @@ static bool METAL_INTERNAL_Submit(
         // Enqueue present requests, if applicable
         for (Uint32 i = 0; i < metalCommandBuffer->windowDataCount; i += 1) {
             MetalWindowData *windowData = metalCommandBuffer->windowDatas[i];
-            BOOL presentWithTransaction = NO;
+            // A non-opaque layer has to present inside the Core Animation
+            // transaction, otherwise the window server treats the drawable as
+            // opaque and alpha never blends with the views behind it.
+            BOOL presentWithTransaction = !windowData->layer.opaque;
             if (SDL_IsWindowLiveResizing(windowData->window) && SDL_IsMainThread()) {
                 // During a live resize we render synchronously from the window
                 // resize, so present with the Core Animation transaction to have
